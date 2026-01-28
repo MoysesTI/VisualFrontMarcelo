@@ -286,7 +286,7 @@ export function LandingPage() {
                     <div className="grid lg:grid-cols-2 gap-12 items-center">
                         <div>
                             <span className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-semibold mb-6">
-                                ✦ Lancamento: Nova linha de Pre-Treinos
+                                Lancamento: Nova linha de Pre-Treinos
                             </span>
 
                             <h1 ref={heroTitleRef} className="font-display text-5xl lg:text-6xl font-bold text-gray-900 leading-tight mb-6">
@@ -305,10 +305,10 @@ export function LandingPage() {
                                     to="/store"
                                     className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-gradient-to-r from-green-600 to-emerald-500 text-white font-bold rounded-xl hover:shadow-xl hover:shadow-green-500/30 transition-all text-lg cursor-pointer hover:scale-105 transform"
                                 >
-                                    Comprar Agora →
+                                    Comprar Agora
                                 </Link>
                                 <button className="inline-flex items-center justify-center gap-2 px-8 py-4 border-2 border-green-200 text-gray-700 font-semibold rounded-xl hover:border-green-400 hover:bg-green-50 transition-all text-lg cursor-pointer">
-                                    ▷ Como Funciona
+                                    Como Funciona
                                 </button>
                             </div>
 
@@ -324,8 +324,8 @@ export function LandingPage() {
                                     ))}
                                 </div>
                                 <div>
-                                    <div className="flex items-center gap-1 text-yellow-500 text-lg">
-                                        ★★★★★
+                                    <div className="flex items-center gap-1 text-yellow-500 text-lg font-bold">
+                                        5.0
                                     </div>
                                     <p className="text-sm text-gray-600">+10.000 clientes satisfeitos</p>
                                 </div>
@@ -366,11 +366,8 @@ export function LandingPage() {
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                         {benefits.map((benefit) => (
                             <div key={benefit.title} className="benefit-item flex items-center gap-3 text-white">
-                                <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center text-2xl">
-                                    {benefit.title === 'Entrega Rapida' && '⚡'}
-                                    {benefit.title === 'Produtos Originais' && '✓'}
-                                    {benefit.title === 'Suporte 24/7' && '💬'}
-                                    {benefit.title === 'Melhores Precos' && '🏆'}
+                                <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center">
+                                    <div className="w-6 h-6 bg-white/30 rounded-full" />
                                 </div>
                                 <div>
                                     <h4 className="font-semibold">{benefit.title}</h4>
@@ -410,9 +407,7 @@ export function LandingPage() {
                                     <h3 className="text-xl font-bold mb-1">{category.name}</h3>
                                     <p className="text-green-200 text-sm">{category.count} produtos</p>
                                 </div>
-                                <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity text-white text-2xl">
-                                    →
-                                </div>
+                                <div className="absolute top-4 right-4 w-8 h-8 bg-white/20 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
                             </div>
                         ))}
                     </div>
@@ -487,8 +482,8 @@ export function LandingPage() {
                     <div className="grid md:grid-cols-3 gap-8">
                         {testimonials.map((testimonial) => (
                             <div key={testimonial.name} className="testimonial-card bg-green-50 rounded-2xl p-6 border border-green-100">
-                                <div className="flex items-center gap-1 text-yellow-500 mb-4 text-lg">
-                                    ★★★★★
+                                <div className="flex items-center gap-1 text-yellow-500 mb-4 text-lg font-bold">
+                                    5.0
                                 </div>
                                 <p className="text-gray-700 mb-6 leading-relaxed italic">"{testimonial.text}"</p>
                                 <div className="flex items-center gap-3">
@@ -524,17 +519,17 @@ export function LandingPage() {
                                 to="/store"
                                 className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-white text-green-700 font-bold rounded-xl hover:shadow-xl hover:shadow-white/20 transition-all text-lg cursor-pointer hover:scale-105 transform"
                             >
-                                🛒 Ir para a Loja
+                                Ir para a Loja
                             </Link>
                         </div>
 
                         <div className="flex items-center justify-center gap-6 text-green-100 text-sm flex-wrap">
                             <div className="flex items-center gap-2">
-                                <span className="text-green-300">✓</span>
+                                <div className="w-4 h-4 bg-green-300 rounded-full" />
                                 Frete Gratis acima de R$150
                             </div>
                             <div className="flex items-center gap-2">
-                                <span className="text-green-300">✓</span>
+                                <div className="w-4 h-4 bg-green-300 rounded-full" />
                                 Parcelamento em ate 12x
                             </div>
                         </div>
@@ -623,7 +618,7 @@ export function LandingPage() {
                             © 2026 Biovite. Todos os direitos reservados.
                         </p>
                         <div className="flex items-center gap-4">
-                            <span className="text-green-400 text-sm">🌱 Naturalmente potente</span>
+                            <span className="text-green-400 text-sm">Naturalmente potente</span>
                         </div>
                     </div>
                 </div>
