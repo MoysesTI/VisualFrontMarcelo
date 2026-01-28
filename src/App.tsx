@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Routes, Route, useNavigate } from 'react-router-dom';
+import { LandingPage } from './pages/LandingPage';
 import { StorePage } from './pages/StorePage';
 import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
@@ -54,8 +55,12 @@ function App() {
     return (
         <>
             <Routes>
+                {/* Landing Page - Pagina inicial */}
+                <Route path="/" element={<LandingPage />} />
+
+                {/* Store Page - Loja com produtos */}
                 <Route
-                    path="/"
+                    path="/store"
                     element={
                         <StorePage
                             cart={cart}
