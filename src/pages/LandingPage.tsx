@@ -49,14 +49,11 @@ const stats = [
 
 export function LandingPage() {
     const [email, setEmail] = useState('');
-    const [introComplete, setIntroComplete] = useState(false);
-    const [videoEnded, setVideoEnded] = useState(false);
 
     // Refs for elements
-    const containerRef = useRef<HTMLDivElement>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
     const navRef = useRef<HTMLElement>(null);
-    const heroContentRef = useRef<HTMLDivElement>(null);
+    const badgeRef = useRef<HTMLSpanElement>(null);
     const heroTitleRef = useRef<HTMLHeadingElement>(null);
     const heroSubtitleRef = useRef<HTMLParagraphElement>(null);
     const heroCTARef = useRef<HTMLDivElement>(null);
@@ -69,89 +66,70 @@ export function LandingPage() {
     const ctaRef = useRef<HTMLElement>(null);
     const newsletterRef = useRef<HTMLElement>(null);
 
-    // Handle video end - trigger content animations
-    const handleVideoEnd = () => {
-        setVideoEnded(true);
-    };
-
     useEffect(() => {
-        // Check for reduced motion preference
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        if (prefersReducedMotion) {
-            setIntroComplete(true);
-            setVideoEnded(true);
-            return;
-        }
-
-        // Start video playback
-        if (videoRef.current) {
-            videoRef.current.play().catch(() => {
-                // If autoplay fails, mark as complete
-                setVideoEnded(true);
-            });
-        }
-    }, []);
-
-    // Animation after video ends
-    useEffect(() => {
-        if (!videoEnded) return;
-
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (prefersReducedMotion) {
-            setIntroComplete(true);
-            return;
-        }
+        if (prefersReducedMotion) return;
 
         const ctx = gsap.context(() => {
-            // Master timeline for hero entrance
-            const masterTl = gsap.timeline({
-                onComplete: () => setIntroComplete(true)
+            // Timeline principal - elementos caem JUNTO com o video
+            const fallTl = gsap.timeline();
+
+            // Configuracao inicial - todos elementos comecam fora da tela (acima)
+            gsap.set([navRef.current, badgeRef.current, heroTitleRef.current, heroSubtitleRef.current, heroCTARef.current, heroSocialRef.current], {
+                y: -150,
+                opacity: 0
             });
 
-            // 1. Fade out video container (keep video visible behind content)
-            masterTl.to('.video-overlay', {
-                opacity: 0,
-                duration: 0.8,
-                ease: 'power2.out',
+            // Delay inicial para sincronizar com o video (suplemento comeca a cair)
+            fallTl.to({}, { duration: 0.3 });
+
+            // 1. Navbar cai primeiro
+            fallTl.to(navRef.current, {
+                y: 0,
+                opacity: 1,
+                duration: 1.2,
+                ease: 'bounce.out',
             });
 
-            // 2. Navbar drops from top
-            masterTl.from(navRef.current, {
-                y: -100,
-                opacity: 0,
-                duration: 0.8,
-                ease: 'power4.out',
-            }, '-=0.4');
+            // 2. Badge cai junto (com pequeno delay)
+            fallTl.to(badgeRef.current, {
+                y: 0,
+                opacity: 1,
+                duration: 1.1,
+                ease: 'bounce.out',
+            }, '-=0.9');
 
-            // 3. Hero content falls in with stagger
-            masterTl.from(heroTitleRef.current, {
-                y: -80,
-                opacity: 0,
+            // 3. Titulo principal cai
+            fallTl.to(heroTitleRef.current, {
+                y: 0,
+                opacity: 1,
+                duration: 1.3,
+                ease: 'bounce.out',
+            }, '-=0.8');
+
+            // 4. Subtitulo cai
+            fallTl.to(heroSubtitleRef.current, {
+                y: 0,
+                opacity: 1,
+                duration: 1.1,
+                ease: 'bounce.out',
+            }, '-=0.7');
+
+            // 5. Botoes caem
+            fallTl.to(heroCTARef.current, {
+                y: 0,
+                opacity: 1,
+                duration: 1.0,
+                ease: 'bounce.out',
+            }, '-=0.6');
+
+            // 6. Rating cai
+            fallTl.to(heroSocialRef.current, {
+                y: 0,
+                opacity: 1,
                 duration: 0.9,
                 ease: 'bounce.out',
-            }, '-=0.3');
-
-            masterTl.from(heroSubtitleRef.current, {
-                y: -60,
-                opacity: 0,
-                duration: 0.7,
-                ease: 'power3.out',
             }, '-=0.5');
-
-            masterTl.from(heroCTARef.current, {
-                y: -50,
-                opacity: 0,
-                duration: 0.6,
-                ease: 'power2.out',
-            }, '-=0.4');
-
-            masterTl.from(heroSocialRef.current, {
-                y: -40,
-                opacity: 0,
-                duration: 0.5,
-                ease: 'power2.out',
-            }, '-=0.3');
 
             // Scroll-triggered animations for other sections
             if (benefitsRef.current) {
@@ -259,31 +237,20 @@ export function LandingPage() {
             }
         });
 
+        // Start video
+        if (videoRef.current) {
+            videoRef.current.play().catch(() => { });
+        }
+
         return () => ctx.revert();
-    }, [videoEnded]);
+    }, []);
 
     return (
-        <div ref={containerRef} className="min-h-screen bg-white overflow-x-hidden">
-            {/* Video Intro Overlay - Fixed position, full screen */}
-            {!introComplete && (
-                <div className="video-overlay fixed inset-0 z-[100] bg-white flex items-center justify-center">
-                    <video
-                        ref={videoRef}
-                        src="/hero-supplement.mp4"
-                        className="w-full h-full object-contain"
-                        muted
-                        playsInline
-                        onEnded={handleVideoEnd}
-                        style={{ maxWidth: '1920px', maxHeight: '1080px' }}
-                    />
-                </div>
-            )}
-
-            {/* Navigation - Hidden until video ends */}
+        <div className="min-h-screen bg-white overflow-x-hidden">
+            {/* Navigation - cai junto com video */}
             <nav
                 ref={navRef}
                 className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-green-100"
-                style={{ opacity: videoEnded ? 1 : 0 }}
             >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-16">
@@ -313,28 +280,38 @@ export function LandingPage() {
                 </div>
             </nav>
 
-            {/* Hero Section with Video Background */}
-            <section className="relative min-h-screen pt-16 bg-gradient-to-br from-green-50 via-white to-emerald-50 overflow-hidden">
+            {/* Hero Section - Texto e Video lado a lado */}
+            <section className="relative min-h-screen pt-16 overflow-hidden bg-gradient-to-br from-green-50 via-white to-emerald-50">
                 {/* Organic shapes background */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
                     <div className="absolute -top-24 -right-24 w-96 h-96 bg-green-200/30 rounded-full blur-3xl" />
                     <div className="absolute bottom-0 -left-24 w-80 h-80 bg-emerald-200/30 rounded-full blur-3xl" />
                 </div>
 
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative h-full flex items-center pt-20">
-                    <div ref={heroContentRef} className="grid lg:grid-cols-2 gap-12 items-center w-full" style={{ opacity: videoEnded ? 1 : 0 }}>
-                        {/* Left Content */}
+                {/* Content - Grid com texto e video */}
+                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center pt-20 min-h-screen">
+                    <div className="grid lg:grid-cols-2 gap-8 items-center w-full">
+                        {/* Left Content - texto que cai */}
                         <div>
-                            <span className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-semibold mb-6">
+                            <span
+                                ref={badgeRef}
+                                className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-semibold mb-6"
+                            >
                                 Lancamento: Nova linha de Pre-Treinos
                             </span>
 
-                            <h1 ref={heroTitleRef} className="font-display text-5xl lg:text-6xl font-bold text-gray-900 leading-tight mb-6">
+                            <h1
+                                ref={heroTitleRef}
+                                className="font-display text-5xl lg:text-6xl font-bold text-gray-900 leading-tight mb-6"
+                            >
                                 Potencialize seus
                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-500"> Resultados</span>
                             </h1>
 
-                            <p ref={heroSubtitleRef} className="text-xl text-gray-600 mb-8 leading-relaxed">
+                            <p
+                                ref={heroSubtitleRef}
+                                className="text-xl text-gray-600 mb-8 leading-relaxed"
+                            >
                                 Suplementos de alta qualidade para atletas e praticantes de atividade fisica.
                                 <span className="text-green-600 font-medium"> Entrega rapida</span>, precos imbativeis e
                                 <span className="text-green-600 font-medium"> produtos 100% originais</span>.
@@ -372,27 +349,29 @@ export function LandingPage() {
                             </div>
                         </div>
 
-                        {/* Right - Video/Image area */}
-                        <div className="relative flex items-center justify-center">
-                            <div className="absolute -inset-4 bg-gradient-to-r from-green-200 to-emerald-200 rounded-3xl blur-3xl opacity-30" />
-                            <div className="relative w-full aspect-video max-w-lg rounded-2xl overflow-hidden shadow-2xl shadow-green-200/50">
-                                {/* Static image or looped video after intro */}
-                                <video
-                                    src="/hero-supplement.mp4"
-                                    className="w-full h-full object-cover"
-                                    autoPlay
-                                    loop
-                                    muted
-                                    playsInline
-                                />
-                            </div>
+                        {/* Right side - VIDEO */}
+                        <div className="hidden lg:flex items-center justify-center overflow-hidden">
+                            <video
+                                ref={videoRef}
+                                src="/hero-supplement.mp4"
+                                className="w-full h-auto max-h-[150vh] object-cover scale-130"
+                                muted
+                                playsInline
+                                style={{
+                                    clipPath: 'inset(2% 12% 8% 12%)', // Corta: cima 8%, direita 12%, baixo 8%
+                                    width: '1080px',
+                                    height: '720px',
+                                    objectFit: 'cover',
+                                    borderRadius: '10px',
+                                }}
+                            />
                         </div>
                     </div>
                 </div>
-            </section>
+            </section >
 
             {/* Benefits Bar */}
-            <section ref={benefitsRef} className="py-8 bg-gradient-to-r from-green-800 to-emerald-700">
+            < section ref={benefitsRef} className="py-8 bg-gradient-to-r from-green-800 to-emerald-700" >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
                         {benefits.map((benefit) => (
@@ -408,10 +387,10 @@ export function LandingPage() {
                         ))}
                     </div>
                 </div>
-            </section>
+            </section >
 
             {/* Categories Section */}
-            <section ref={categoriesRef} id="categorias" className="py-20 bg-white">
+            < section ref={categoriesRef} id="categorias" className="py-20 bg-white" >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-12">
                         <h2 className="font-display text-4xl font-bold text-gray-900 mb-4">
@@ -443,10 +422,10 @@ export function LandingPage() {
                         ))}
                     </div>
                 </div>
-            </section>
+            </section >
 
             {/* Stats Section */}
-            <section ref={statsRef} className="py-20 bg-gradient-to-br from-green-600 to-emerald-500 relative overflow-hidden">
+            < section ref={statsRef} className="py-20 bg-gradient-to-br from-green-600 to-emerald-500 relative overflow-hidden" >
                 <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-20">
                     <div className="absolute top-10 left-10 w-40 h-40 border-4 border-white rounded-full" />
                     <div className="absolute bottom-10 right-10 w-60 h-60 border-4 border-white rounded-full" />
@@ -462,10 +441,10 @@ export function LandingPage() {
                         ))}
                     </div>
                 </div>
-            </section>
+            </section >
 
             {/* How it Works */}
-            <section ref={howItWorksRef} id="sobre" className="py-20 bg-green-50">
+            < section ref={howItWorksRef} id="sobre" className="py-20 bg-green-50" >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-12">
                         <h2 className="font-display text-4xl font-bold text-gray-900 mb-4">
@@ -495,10 +474,10 @@ export function LandingPage() {
                         ))}
                     </div>
                 </div>
-            </section>
+            </section >
 
             {/* Testimonials */}
-            <section ref={testimonialsRef} className="py-20 bg-white">
+            < section ref={testimonialsRef} className="py-20 bg-white" >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-12">
                         <h2 className="font-display text-4xl font-bold text-gray-900 mb-4">
@@ -531,10 +510,10 @@ export function LandingPage() {
                         ))}
                     </div>
                 </div>
-            </section>
+            </section >
 
             {/* CTA Section */}
-            <section ref={ctaRef} className="py-20 bg-gradient-to-br from-green-800 to-emerald-700">
+            < section ref={ctaRef} className="py-20 bg-gradient-to-br from-green-800 to-emerald-700" >
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                     <div className="cta-content">
                         <h2 className="font-display text-4xl lg:text-5xl font-bold text-white mb-6">
@@ -565,10 +544,10 @@ export function LandingPage() {
                         </div>
                     </div>
                 </div>
-            </section>
+            </section >
 
             {/* Newsletter */}
-            <section ref={newsletterRef} id="contato" className="py-16 bg-gradient-to-br from-green-600 to-emerald-500">
+            < section ref={newsletterRef} id="contato" className="py-16 bg-gradient-to-br from-green-600 to-emerald-500" >
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="newsletter-content bg-white rounded-3xl p-8 lg:p-12 shadow-2xl">
                         <div className="text-center mb-8">
@@ -594,10 +573,10 @@ export function LandingPage() {
                         </div>
                     </div>
                 </div>
-            </section>
+            </section >
 
             {/* Footer */}
-            <footer className="py-12 bg-green-900 text-white">
+            < footer className="py-12 bg-green-900 text-white" >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid md:grid-cols-4 gap-8 mb-8">
                         <div>
@@ -652,7 +631,7 @@ export function LandingPage() {
                         </div>
                     </div>
                 </div>
-            </footer>
-        </div>
+            </footer >
+        </div >
     );
 }
