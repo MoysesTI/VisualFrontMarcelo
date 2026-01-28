@@ -5,27 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const heroProducts = [
-    {
-        name: 'Whey Protein Concentrado',
-        image: 'https://images.unsplash.com/photo-1594381898411-846e7d193883?w=400&h=400&fit=crop',
-        price: 89.90,
-        originalPrice: 109.90,
-    },
-    {
-        name: 'Creatina Monohidratada',
-        image: 'https://images.unsplash.com/photo-1579722821273-0f6c7d44362f?w=400&h=400&fit=crop',
-        price: 49.90,
-        originalPrice: 69.90,
-    },
-    {
-        name: 'BCAA 2:1:1',
-        image: 'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=400&h=400&fit=crop',
-        price: 79.90,
-        originalPrice: 99.90,
-    },
-];
-
 const categories = [
     { name: 'Proteinas', count: 45, image: 'https://images.unsplash.com/photo-1594381898411-846e7d193883?w=300&h=200&fit=crop' },
     { name: 'Pre-Treino', count: 28, image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&h=200&fit=crop' },
@@ -68,22 +47,20 @@ const stats = [
     { value: '5', label: 'Anos de Experiencia' },
 ];
 
-const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('pt-BR', {
-        style: 'currency',
-        currency: 'BRL',
-    }).format(price);
-};
-
 export function LandingPage() {
     const [email, setEmail] = useState('');
+    const [introComplete, setIntroComplete] = useState(false);
+    const [videoEnded, setVideoEnded] = useState(false);
 
-    // Refs for GSAP animations
-    const heroRef = useRef<HTMLElement>(null);
+    // Refs for elements
+    const containerRef = useRef<HTMLDivElement>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const navRef = useRef<HTMLElement>(null);
+    const heroContentRef = useRef<HTMLDivElement>(null);
     const heroTitleRef = useRef<HTMLHeadingElement>(null);
     const heroSubtitleRef = useRef<HTMLParagraphElement>(null);
     const heroCTARef = useRef<HTMLDivElement>(null);
-    const heroProductsRef = useRef<HTMLDivElement>(null);
+    const heroSocialRef = useRef<HTMLDivElement>(null);
     const benefitsRef = useRef<HTMLElement>(null);
     const categoriesRef = useRef<HTMLElement>(null);
     const statsRef = useRef<HTMLElement>(null);
@@ -92,42 +69,91 @@ export function LandingPage() {
     const ctaRef = useRef<HTMLElement>(null);
     const newsletterRef = useRef<HTMLElement>(null);
 
+    // Handle video end - trigger content animations
+    const handleVideoEnd = () => {
+        setVideoEnded(true);
+    };
+
     useEffect(() => {
         // Check for reduced motion preference
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (prefersReducedMotion) return;
+
+        if (prefersReducedMotion) {
+            setIntroComplete(true);
+            setVideoEnded(true);
+            return;
+        }
+
+        // Start video playback
+        if (videoRef.current) {
+            videoRef.current.play().catch(() => {
+                // If autoplay fails, mark as complete
+                setVideoEnded(true);
+            });
+        }
+    }, []);
+
+    // Animation after video ends
+    useEffect(() => {
+        if (!videoEnded) return;
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion) {
+            setIntroComplete(true);
+            return;
+        }
 
         const ctx = gsap.context(() => {
-            // Hero Section Animation
-            const heroTl = gsap.timeline();
+            // Master timeline for hero entrance
+            const masterTl = gsap.timeline({
+                onComplete: () => setIntroComplete(true)
+            });
 
-            heroTl.from(heroTitleRef.current, {
-                y: 100,
+            // 1. Fade out video container (keep video visible behind content)
+            masterTl.to('.video-overlay', {
                 opacity: 0,
-                duration: 1,
-                ease: 'power4.out',
-            })
-                .from(heroSubtitleRef.current, {
-                    y: 50,
-                    opacity: 0,
-                    duration: 0.8,
-                    ease: 'power3.out',
-                }, '-=0.5')
-                .from(heroCTARef.current, {
-                    y: 30,
-                    opacity: 0,
-                    duration: 0.6,
-                    ease: 'power2.out',
-                }, '-=0.4')
-                .from(heroProductsRef.current?.children || [], {
-                    x: 100,
-                    opacity: 0,
-                    duration: 0.8,
-                    stagger: 0.15,
-                    ease: 'power3.out',
-                }, '-=0.6');
+                duration: 0.8,
+                ease: 'power2.out',
+            });
 
-            // Benefits Section - Scroll Triggered
+            // 2. Navbar drops from top
+            masterTl.from(navRef.current, {
+                y: -100,
+                opacity: 0,
+                duration: 0.8,
+                ease: 'power4.out',
+            }, '-=0.4');
+
+            // 3. Hero content falls in with stagger
+            masterTl.from(heroTitleRef.current, {
+                y: -80,
+                opacity: 0,
+                duration: 0.9,
+                ease: 'bounce.out',
+            }, '-=0.3');
+
+            masterTl.from(heroSubtitleRef.current, {
+                y: -60,
+                opacity: 0,
+                duration: 0.7,
+                ease: 'power3.out',
+            }, '-=0.5');
+
+            masterTl.from(heroCTARef.current, {
+                y: -50,
+                opacity: 0,
+                duration: 0.6,
+                ease: 'power2.out',
+            }, '-=0.4');
+
+            masterTl.from(heroSocialRef.current, {
+                y: -40,
+                opacity: 0,
+                duration: 0.5,
+                ease: 'power2.out',
+            }, '-=0.3');
+
+            // Scroll-triggered animations for other sections
             if (benefitsRef.current) {
                 gsap.from(benefitsRef.current.querySelectorAll('.benefit-item'), {
                     scrollTrigger: {
@@ -143,7 +169,6 @@ export function LandingPage() {
                 });
             }
 
-            // Categories Section - Staggered Cards
             if (categoriesRef.current) {
                 gsap.from(categoriesRef.current.querySelectorAll('.category-card'), {
                     scrollTrigger: {
@@ -159,7 +184,6 @@ export function LandingPage() {
                 });
             }
 
-            // Stats Section - Counter Animation
             if (statsRef.current) {
                 gsap.from(statsRef.current.querySelectorAll('.stat-item'), {
                     scrollTrigger: {
@@ -175,7 +199,6 @@ export function LandingPage() {
                 });
             }
 
-            // How it Works Section
             if (howItWorksRef.current) {
                 gsap.from(howItWorksRef.current.querySelectorAll('.step-card'), {
                     scrollTrigger: {
@@ -191,7 +214,6 @@ export function LandingPage() {
                 });
             }
 
-            // Testimonials Section - Slide Up
             if (testimonialsRef.current) {
                 gsap.from(testimonialsRef.current.querySelectorAll('.testimonial-card'), {
                     scrollTrigger: {
@@ -208,7 +230,6 @@ export function LandingPage() {
                 });
             }
 
-            // CTA Section - Scale Up
             if (ctaRef.current) {
                 gsap.from(ctaRef.current.querySelector('.cta-content'), {
                     scrollTrigger: {
@@ -223,7 +244,6 @@ export function LandingPage() {
                 });
             }
 
-            // Newsletter Section
             if (newsletterRef.current) {
                 gsap.from(newsletterRef.current.querySelector('.newsletter-content'), {
                     scrollTrigger: {
@@ -240,12 +260,31 @@ export function LandingPage() {
         });
 
         return () => ctx.revert();
-    }, []);
+    }, [videoEnded]);
 
     return (
-        <div className="min-h-screen bg-white overflow-x-hidden">
-            {/* Navigation */}
-            <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-green-100">
+        <div ref={containerRef} className="min-h-screen bg-white overflow-x-hidden">
+            {/* Video Intro Overlay - Fixed position, full screen */}
+            {!introComplete && (
+                <div className="video-overlay fixed inset-0 z-[100] bg-white flex items-center justify-center">
+                    <video
+                        ref={videoRef}
+                        src="/hero-supplement.mp4"
+                        className="w-full h-full object-contain"
+                        muted
+                        playsInline
+                        onEnded={handleVideoEnd}
+                        style={{ maxWidth: '1920px', maxHeight: '1080px' }}
+                    />
+                </div>
+            )}
+
+            {/* Navigation - Hidden until video ends */}
+            <nav
+                ref={navRef}
+                className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-green-100"
+                style={{ opacity: videoEnded ? 1 : 0 }}
+            >
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center justify-between h-16">
                         <Link to="/" className="flex items-center gap-2">
@@ -274,16 +313,17 @@ export function LandingPage() {
                 </div>
             </nav>
 
-            {/* Hero Section */}
-            <section ref={heroRef} className="pt-32 pb-20 bg-gradient-to-br from-green-50 via-white to-emerald-50 overflow-hidden relative">
+            {/* Hero Section with Video Background */}
+            <section className="relative min-h-screen pt-16 bg-gradient-to-br from-green-50 via-white to-emerald-50 overflow-hidden">
                 {/* Organic shapes background */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
                     <div className="absolute -top-24 -right-24 w-96 h-96 bg-green-200/30 rounded-full blur-3xl" />
                     <div className="absolute bottom-0 -left-24 w-80 h-80 bg-emerald-200/30 rounded-full blur-3xl" />
                 </div>
 
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-                    <div className="grid lg:grid-cols-2 gap-12 items-center">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative h-full flex items-center pt-20">
+                    <div ref={heroContentRef} className="grid lg:grid-cols-2 gap-12 items-center w-full" style={{ opacity: videoEnded ? 1 : 0 }}>
+                        {/* Left Content */}
                         <div>
                             <span className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-semibold mb-6">
                                 Lancamento: Nova linha de Pre-Treinos
@@ -312,7 +352,7 @@ export function LandingPage() {
                                 </button>
                             </div>
 
-                            <div className="flex items-center gap-6">
+                            <div ref={heroSocialRef} className="flex items-center gap-6">
                                 <div className="flex -space-x-3">
                                     {testimonials.slice(0, 3).map((t, i) => (
                                         <img
@@ -332,28 +372,19 @@ export function LandingPage() {
                             </div>
                         </div>
 
-                        <div ref={heroProductsRef} className="relative">
+                        {/* Right - Video/Image area */}
+                        <div className="relative flex items-center justify-center">
                             <div className="absolute -inset-4 bg-gradient-to-r from-green-200 to-emerald-200 rounded-3xl blur-3xl opacity-30" />
-                            <div className="relative grid grid-cols-2 gap-4">
-                                {heroProducts.map((product, index) => (
-                                    <div
-                                        key={product.name}
-                                        className={`bg-white rounded-2xl p-4 shadow-xl shadow-green-100/50 ${index === 0 ? 'col-span-2' : ''} cursor-pointer hover:shadow-2xl transition-all hover:-translate-y-1`}
-                                    >
-                                        <div className={`${index === 0 ? 'h-48' : 'h-32'} rounded-xl overflow-hidden bg-gray-100 mb-3`}>
-                                            <img
-                                                src={product.image}
-                                                alt={product.name}
-                                                className="w-full h-full object-cover"
-                                            />
-                                        </div>
-                                        <h3 className="font-semibold text-gray-900 text-sm">{product.name}</h3>
-                                        <div className="flex items-baseline gap-2">
-                                            <span className="font-bold text-green-600">{formatPrice(product.price)}</span>
-                                            <span className="text-xs text-gray-400 line-through">{formatPrice(product.originalPrice)}</span>
-                                        </div>
-                                    </div>
-                                ))}
+                            <div className="relative w-full aspect-video max-w-lg rounded-2xl overflow-hidden shadow-2xl shadow-green-200/50">
+                                {/* Static image or looped video after intro */}
+                                <video
+                                    src="/hero-supplement.mp4"
+                                    className="w-full h-full object-cover"
+                                    autoPlay
+                                    loop
+                                    muted
+                                    playsInline
+                                />
                             </div>
                         </div>
                     </div>
@@ -416,7 +447,6 @@ export function LandingPage() {
 
             {/* Stats Section */}
             <section ref={statsRef} className="py-20 bg-gradient-to-br from-green-600 to-emerald-500 relative overflow-hidden">
-                {/* Organic shapes */}
                 <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-20">
                     <div className="absolute top-10 left-10 w-40 h-40 border-4 border-white rounded-full" />
                     <div className="absolute bottom-10 right-10 w-60 h-60 border-4 border-white rounded-full" />
